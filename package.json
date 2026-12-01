@@ -1,6 +1,6 @@
 {
   "name": "@leosdc/mindio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Terminal-native codebase knowledge graph — interactive shell architecture explorer, dependency & impact analysis, and Exploreio integration.",
   "type": "module",
   "main": "./dist/index.js",
