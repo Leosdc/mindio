@@ -6,7 +6,7 @@
 import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import http from 'node:http';
-import type { AddressInfo } from 'node:net';
+import type { AddressInfo, Socket } from 'node:net';
 import type { ThemeName } from '@leosdc/termaid';
 import type { CodebaseGraph } from '../graph/types.js';
 import { exportContextMarkdown } from '../render/context.js';
@@ -130,6 +130,14 @@ export async function startMindioWebServer(
     res.end('404 Not Found');
   });
 
+  const activeSockets = new Set<Socket>();
+  server.on('connection', (socket: Socket) => {
+    activeSockets.add(socket);
+    socket.once('close', () => {
+      activeSockets.delete(socket);
+    });
+  });
+
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
     server.listen(options.port ?? 0, '127.0.0.1', () => {
@@ -147,13 +155,35 @@ export async function startMindioWebServer(
     openBrowserUrl(url);
   }
 
+  let closePromise: Promise<void> | null = null;
+
   return {
     url,
     port: addr.port,
     token,
-    close: () =>
-      new Promise<void>((resolve) => {
-        server.close(() => resolve());
-      }),
+    close: () => {
+      if (closePromise) return closePromise;
+      closePromise = new Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve();
+        };
+
+        const timer = setTimeout(finish, 1000);
+        timer.unref();
+
+        server.close(() => finish());
+        server.closeIdleConnections?.();
+        server.closeAllConnections?.();
+        for (const socket of activeSockets) {
+          socket.destroy();
+        }
+        activeSockets.clear();
+      });
+      return closePromise;
+    },
   };
 }
