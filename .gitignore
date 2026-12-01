@@ -1,0 +1,25 @@
+# Dependencies & build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local agent workflow & internal specs (never commit)
+.session.json
+AGENTS.md
+specs/
+docs/REGISTRY.json
+gemini-code-*.md
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Cache local de IA / grafos
+.mindio/
+
+# OS & editor noise
+.DS_Store
+Thumbs.db
+*.log
+*.swp

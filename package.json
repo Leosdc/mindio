@@ -1,0 +1,61 @@
+{
+  "name": "@leosdc/mindio",
+  "version": "0.1.0",
+  "description": "Terminal-native codebase knowledge graph — interactive shell architecture explorer, dependency & impact analysis, and Exploreio integration.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "mindio": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "npm run build && node dist/cli.js",
+    "test": "npm run build && node --test dist/test/*.test.js"
+  },
+  "keywords": [
+    "cli",
+    "tui",
+    "codebase",
+    "knowledge-graph",
+    "architecture",
+    "dependency-graph",
+    "mermaid",
+    "terminal",
+    "exploreio",
+    "termaid"
+  ],
+  "author": "Leonardo da Cruz (@Leosdc)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Leosdc/mindio.git"
+  },
+  "homepage": "https://github.com/Leosdc/mindio#readme",
+  "bugs": {
+    "url": "https://github.com/Leosdc/mindio/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@leosdc/termaid": "^0.3.0"
+  }
+}
