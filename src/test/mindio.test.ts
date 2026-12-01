@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -122,6 +123,33 @@ test('startMindioWebServer exige token valido e serve HTML e JSON em 127.0.0.1',
     const body = (await jsonRes.json()) as { stats: { totalFiles: number } };
     assert.equal(body.stats.totalFiles, graph.stats.totalFiles);
   } finally {
+    await srv.close();
+  }
+});
+
+test('startMindioWebServer encerra rapidamente mesmo com conexao HTTP keep-alive aberta', async () => {
+  const graph = await analyzeCodebase(MINDIO_ROOT, { includeGitStatus: false });
+  const srv = await startMindioWebServer({ graph, theme: 'midnight', openBrowser: false });
+  const agent = new http.Agent({ keepAlive: true, keepAliveMsecs: 60_000 });
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const req = http.get(
+        `http://127.0.0.1:${srv.port}/api/graph?token=${srv.token}`,
+        { agent },
+        (res) => {
+          res.resume();
+          res.once('end', () => resolve());
+        },
+      );
+      req.once('error', reject);
+    });
+
+    const startedAt = Date.now();
+    await srv.close();
+    const elapsedMs = Date.now() - startedAt;
+    assert.ok(elapsedMs < 500, `Esperado close() rapido, levou ${elapsedMs}ms`);
+  } finally {
+    agent.destroy();
     await srv.close();
   }
 });
